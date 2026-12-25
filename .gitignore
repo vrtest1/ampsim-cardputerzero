@@ -1,0 +1,6 @@
+build/
+JUCE/
+__pycache__/
+.DS_Store
+/ampd
+*.tar.gz
