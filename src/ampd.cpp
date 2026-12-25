@@ -84,6 +84,7 @@ static constexpr unsigned HIST = 1u << 15;
 static std::atomic<float> history[HIST];
 static std::atomic<unsigned> historyPos { 0 };
 static std::atomic<bool> tunerOn { false };
+static std::atomic<float> sentPeak { 0.0f };          // 消音をかけたあとの、実際に送り出す音の大きさ（メーター用）
 static std::atomic<float> loadMean { 0 }, loadMax { 0 };
 
 // 音切れの記録。音の処理はここに書くだけで、表示は main が行う（音の処理からパイプに書くと待たされうる）
@@ -144,11 +145,14 @@ static bool audioLoop (const char* dev)
 
         const bool warming = blocks < 1500;            // 最初の 2 秒は起動処理と重なるので消音し、音切れに数えない
         const bool closing = warming || quit || mute || engineIndex != cur;
+        float peak = 0;
         for (uframes i = 0; i < B; ++i)
         {
             fade = juce::jlimit (0.0, 1.0, fade + (closing ? -step : step));
             play.put (i, 0, l[i] * fade); play.put (i, 1, r[i] * fade);
+            peak = std::max ({ peak, std::abs (l[i] * (float) fade), std::abs (r[i] * (float) fade) });
         }
+        if (peak > sentPeak.load (std::memory_order_relaxed)) sentPeak = peak;
         const auto t2 = Clock::now();
         worst.read = std::max (worst.read, usec (t1 - t0)); worst.dsp = std::max (worst.dsp, usec (t2 - t1));
         // 出力側にたまっている量。負なら音切れ
@@ -283,12 +287,12 @@ int main (int argc, char** argv)
         if (meter)
         {
             auto& e = engines[engineIndex];
-            printf ("m %.1f %.1f %d %.0f %d\n", db (e.inPeak.exchange (0)), db (e.outPeak.exchange (0)), (int) clipped.exchange (false), 100 * loadMean, glitches.load());
+            printf ("m %.1f %.1f %d %.0f %d\n", db (e.inPeak.exchange (0)), db (sentPeak.exchange (0)), (int) clipped.exchange (false), 100 * loadMean, glitches.load());
         }
         else if (n % 10 == 9)
         {
             auto& e = engines[engineIndex];
-            printf ("st in %.1f out %.1f load %.0f max %.0f glitch %d late %d\n", db (e.inPeak.exchange (0)), db (e.outPeak.exchange (0)),
+            printf ("st in %.1f out %.1f load %.0f max %.0f glitch %d late %d\n", db (e.inPeak.exchange (0)), db (sentPeak.exchange (0)),
                     100 * loadMean, 100 * loadMax, glitches.load(), lates.load());
         }
     }

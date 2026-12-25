@@ -16,8 +16,8 @@ Talk to the user in their language.
 1. Check the device: `uname -m` is `aarch64`, `/usr/share/APPLaunch/applications` exists, `sudo -n true` works.
    If `sudo -n` fails, explain why it is needed and let the user decide. Do not edit sudoers yourself.
 2. Check the interface: `cat /proc/asound/cards`, and `/proc/asound/cardN/stream0` lists both `Playback:` and `Capture:`.
-3. Get `ampd` from Releases if there is one, otherwise follow BUILD.md. Verify: `file build/ampd` says ARM aarch64.
-4. Copy the folder with the `rsync` command in INSTALL.md, install the apt packages, and run `./install.sh`.
+3. Follow the commands in INSTALL.md (apt packages, release tarball, `./install.sh`). `ampd` is prebuilt; see BUILD.md only if the user wants to build it.
+4. Verify: `/usr/sbin/getcap ~/ampsim/ampd` shows `cap_ipc_lock,cap_sys_nice=ep`.
 5. Ask the user to open AMPSIM. Verify: `/tmp/ampsim.log` shows a `device ...` line and no `error`.
 6. Guide the user through the level setup in INSTALL.md, including turning direct monitoring off.
 

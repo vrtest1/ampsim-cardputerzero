@@ -6,17 +6,14 @@
 - ギター、ヘッドホンかスピーカー
 
 ## 手順
-1. `ampd`（音の処理）を用意する。[Releases](../../releases) にあればそれを使い、なければ [BUILD.md](BUILD.md) の手順で作る。このフォルダの直下か `build/` に置く
-2. フォルダごと本体へ写す（JUCE とビルドの途中のファイルは不要）
-   ```bash
-   rsync -a --exclude JUCE --exclude .git --include build/ --include build/ampd --exclude 'build/*' ./ ユーザー名@本体のアドレス:ampsim-src/
-   ```
-3. 本体で実行する
-   ```bash
-   sudo apt install -y python3-pygame python3-numpy libcap2-bin
-   cd ~/ampsim-src && ./install.sh
-   ```
-4. ランチャーで **AMPSIM** を開く
+CardputerZero 本体（SSH かターミナル）で実行します。
+```bash
+sudo apt install -y python3-pygame python3-numpy libcap2-bin
+curl -LO https://github.com/vrtest1/ampsim-cardputerzero/releases/latest/download/ampsim-cardputerzero.tar.gz
+tar xzf ampsim-cardputerzero.tar.gz
+cd ampsim-cardputerzero && ./install.sh
+```
+終わったら、ランチャーで **AMPSIM** を開きます。音の処理（`ampd`）はビルド済みです。自分で作る場合は [BUILD.md](BUILD.md) を見てください。
 
 `install.sh` は `~/ampsim` にファイルを置き、`ampd` に優先実行の権限（`cap_sys_nice`、`cap_ipc_lock`）を付け、ランチャーに登録します。
 

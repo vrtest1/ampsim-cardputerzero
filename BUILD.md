@@ -12,6 +12,8 @@ scp ユーザー名@本体のアドレス:/usr/lib/aarch64-linux-gnu/libasound.s
 
 JUCE が別の場所にあるときは `JUCE=/path/to/JUCE ./build.sh` とします。
 
+本体へ入れるときは、`./package.sh` で作った `build/ampsim-cardputerzero.tar.gz` を本体へ写し、展開して `./install.sh` を実行します。
+
 ## 試験
 | ファイル | 内容 | 動かす場所 |
 |---|---|---|

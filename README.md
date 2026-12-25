@@ -70,6 +70,7 @@ run-ampd.sh       USB の初期化と機器の検出をして ampd を動かす
 amp               画面なしで使うコマンド
 install.sh        本体に入れて、ランチャーに登録する
 build.sh          Mac / Linux でのクロスビルド
+package.sh        配布用のファイルを作る
 tests/            試験
 ```
 
