@@ -56,6 +56,12 @@ These are approximations based on typical settings. They were not measured from 
 
 The first language follows the system setting: Japanese if `LANG` is Japanese, otherwise English.
 
+## If a faint hiss comes and goes
+
+A hiss that appears now and then while you are not playing means that noise is opening the noise gate. On sounds with echo, you hear it again about 0.3 seconds later. **Raise `GATE` on page 1 in steps of 0.5, and stop at the lowest value that removes it** (around 3.0 is typical). If it is too high, sustained notes are cut off early. The value is remembered for each sound.
+
+The right value depends on your guitar, the room and the input level. A faint, constant hiss on high-gain sounds is normal, as on a real amplifier.
+
 ## Tested with
 
 - CardputerZero Lite (Raspberry Pi CM0), official image based on Debian 13, kernel 6.18
@@ -65,6 +71,10 @@ The audio engine uses 52 to 69% of the one core reserved for it (8x, across the 
 
 **Not tested yet:** other audio interfaces, battery life, and unplugging USB while playing.
 **Known issue:** the sound can occasionally drop out when something else on the device is working hard ([details](docs/TECHNICAL.en.md#dropouts)).
+
+## Related
+
+- [tuner-cardputerzero](https://github.com/vrtest1/tuner-cardputerzero): a tuner that uses the built-in microphone
 
 ## License
 

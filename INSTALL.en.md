@@ -34,6 +34,7 @@ Then open **AMPSIM** from the launcher. The audio engine (`ampd`) is prebuilt. T
 |---|---|
 | No audio device | Is it listed in `cat /proc/asound/cards`? Does it get enough power? |
 | You only hear the dry guitar | Is direct monitoring still on? |
+| A hiss comes and goes while you are not playing | Raise `GATE` in steps of 0.5, to around 3.0 |
 | Dropouts | Press `O` for 4x. Is something else running? The log is `/tmp/ampsim.log` |
 
 ## Uninstalling

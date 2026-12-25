@@ -11,8 +11,8 @@ case "$1" in
   stop) send quit; for i in $(seq 20); do alive || break; sleep 0.2; done; tail -1 "$R/log" ;;
   status) alive || { echo stopped; exit 1; }; grep '^st ' "$R/log" | tail -1 ;;
   log) grep -v '^st ' "$R/log" | tail -20 ;;
-  clean) send preset 0;; kk) send preset 1;; angus) send preset 2;; jimi) send preset 3;; van) send preset 4;;
-  rb) send preset 4; for k in "gain 5.5" "bass 4" "mid 7" "treble 6.5" "presence 5" "master 7.5" "gate 2" "reverb 1"; do send set $k; done ;;
+  clean) send preset 0;; kk) send preset 1;; angus) send preset 2;; jimi) send preset 3; send set gate 3;; van) send preset 4;;
+  rb) send preset 4; for k in "gain 5.5" "bass 4" "mid 7" "treble 6.5" "presence 5" "master 7.5" "gate 3" "reverb 1"; do send set $k; done ;;
   thrash) send preset 5;;
   out|in|set|os|buf|mute) send "$@" ;;
   *) sed -n 2p "$0" ;;

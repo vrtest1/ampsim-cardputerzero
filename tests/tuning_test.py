@@ -59,6 +59,8 @@ json.dump({"sound": 5, "out": -12, "knobs": {"Van": [1, 2, 3, 4, 5, 6, 7, 8]}}, 
 assert b.sound == 5 and b.cur == [1, 2, 3, 4, 5, 6, 7, 8] + A.SOUNDS[5][2][8:] and b.gain_out == -12
 json.dump({"sound": 7, "user": [None, {"name": "MINE", "base": van, "now": van}, None]}, open(f, "w")); b = A.Settings(f)      # 空きだけに入り、保存済みは残る
 assert [x[0] for x in b.sounds[7:]] == ["BLUES", "MINE", "LEAD"] and b.knobs[8] == van and b.sound == 7
+old = {s[0]: list(s[2]) for s in A.SOUNDS}; old["JIMI"][6] = 2.0; old["RB"][6] = 2.0; old["RB"][0] = 6.0      # JIMI は未変更、RB は GAIN を変えた人
+json.dump({"knobs": old}, open(f, "w")); b = A.Settings(f); assert b.knobs[4] == A.SOUNDS[4][2] and b.knobs[4][6] == 3.0 and b.knobs[6][6] == 2.0 and b.knobs[6][0] == 6.0
 # --- 言語
 import ast, re
 src = open(A.__file__, encoding="utf-8").read(); tree = ast.parse(src); jp = re.compile("[ぁ-んァ-ヶ一-龥]")
