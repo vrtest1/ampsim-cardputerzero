@@ -4,7 +4,7 @@
 
 ## What you need
 - A CardputerZero running the official image
-- A USB audio interface with both input and output. If it does not get enough power, connect a 5 V supply to the CardputerZero
+- A USB audio interface with both input and output. If it does not power up (as with the MOTU M2), put a self-powered USB hub in between
 - A guitar, and headphones or speakers
 
 ## Steps
@@ -32,7 +32,7 @@ Then open **AMPSIM** from the launcher. The audio engine (`ampd`) is prebuilt. T
 ## Troubleshooting
 | Symptom | Check |
 |---|---|
-| No audio device | Is it listed in `cat /proc/asound/cards`? Does it get enough power? |
+| No audio device | Is it listed in `cat /proc/asound/cards`? Is the interface powered on? If not, use a self-powered USB hub. Press `Enter` to retry once it is connected |
 | You only hear the dry guitar | Is direct monitoring still on? |
 | A hiss comes and goes while you are not playing | Raise `GATE` in steps of 0.5, to around 3.0 |
 | Dropouts | Press `O` for 4x. Is something else running? The log is `/tmp/ampsim.log` |

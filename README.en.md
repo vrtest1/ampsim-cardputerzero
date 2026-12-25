@@ -65,11 +65,12 @@ The right value depends on your guitar, the room and the input level. A faint, c
 ## Tested with
 
 - CardputerZero Lite (Raspberry Pi CM0), official image based on Debian 13, kernel 6.18
-- PreSonus Studio 24c, guitar in input 1
+- PreSonus Studio 24c, guitar in input 1: works connected directly
+- MOTU M2: **needs a self-powered USB hub**. Connected directly, its display stayed off and it did not work
 
 The audio engine uses 52 to 69% of the one core reserved for it (8x, across the 10 sounds).
 
-**Not tested yet:** other audio interfaces, battery life, and unplugging USB while playing.
+**Not tested yet:** audio interfaces other than these two, battery life, and unplugging USB while playing.
 **Known issue:** the sound can occasionally drop out when something else on the device is working hard ([details](docs/TECHNICAL.en.md#dropouts)).
 
 ## Related
