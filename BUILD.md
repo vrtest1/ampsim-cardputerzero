@@ -1,5 +1,7 @@
 # ソースから作る
 
+**日本語** | [English](BUILD.en.md)
+
 本体ではメモリが足りないので、Mac か Linux でクロスビルドします。確認したのは macOS（Apple シリコン）と zig 0.17.1 です。
 
 ```bash
@@ -17,7 +19,7 @@ JUCE が別の場所にあるときは `JUCE=/path/to/JUCE ./build.sh` としま
 ## 試験
 | ファイル | 内容 | 動かす場所 |
 |---|---|---|
-| `tests/tuning_test.py` | 音名の判定、キー操作、自分の音の保存 | Mac（pygame が必要） |
+| `tests/tuning_test.py` | 音名の判定、キー操作、自分の音の保存、英訳 | Mac（pygame が必要） |
 | `tests/draw_test.py` | 部分描画が全体描画と 1 画素も違わないこと | Mac（pygame、numpy が必要） |
 | `tests/pick_test.sh` | 機器の自動検出と選択 | どこでも |
 | `tests/tuner_test.cpp` | 音程検出の誤差（合成した弦で最大 1.6 セント） | どこでも |

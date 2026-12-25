@@ -70,8 +70,47 @@ HELP = [
     "T / R        チューナー / 初期化",
     "Space        消音 / 解除",
     "O / D        音質 8倍・4倍 / 機器を選ぶ",
+    "L            日本語 / English",
     "Esc を 2回   終了",
 ]
+# 画面の英訳。日本語の文がそのままキー（書き忘れは tests/tuning_test.py が見つける）
+EN = {
+    "低め": "Low", "中域": "Mid", "高域": "High", "回路": "AMP", "キャビ": "CAB", "音域": "BAND", "変更": "edited",
+    "レギュラー": "Standard", "半音下げ": "Half step down", "1音下げ": "Whole step down",
+    "ドロップD": "Drop D", "ドロップC": "Drop C", "ドロップB": "Drop B",
+    "1〜0 / Tab   音の切り替え（8・9・0 は自分の音）": "1-0 / Tab    Choose a sound (8 9 0: yours)",
+    "Z・C（← →）  ノブ・IN・OUT を選ぶ": "Z / C (← →)  Select a knob, IN or OUT",
+    "F・X（↑ ↓）  値を変える（長押しで連続）": "F / X (↑ ↓)  Change it (hold to repeat)",
+    "Fn+S / Fn+D  音量を下げる / 上げる": "Fn+S / Fn+D  Volume down / up",
+    "P            2ページ目（回路・ブースト・エコー）": "P            Page 2: amp, cab, boost, echo",
+    "S / N        自分の音として保存 / 名前を変える": "S / N        Save as your sound / rename",
+    "T / R        チューナー / 初期化": "T / R        Tuner / reset",
+    "Space        消音 / 解除": "Space        Mute on / off",
+    "O / D        音質 8倍・4倍 / 機器を選ぶ": "O / D        Quality 8x, 4x / audio device",
+    "L            日本語 / English": "L            日本語 / English",
+    "Esc を 2回   終了": "Esc twice    Quit",
+    "全部の音を初期値に戻しました": "All sounds reset", "%s を初期値に戻しました": "%s reset", "%s を保存しました": "%s saved",
+    "空きです。S でいまの音を保存できます": "Empty. Press S to save this sound here", "もう一度 Esc で終了": "Press Esc again to quit",
+    "名前を変えられるのは 8・9・0 の音です": "Only sounds 8, 9 and 0 can be renamed",
+    "使用中: %s（つながっているのは1台）": "Using %s (the only device)", "音質 %d倍": "Quality %dx", "入出力: ": "Audio: ",
+    "合いました": "In tune", "%d弦を %s に": "String %d to %s", "低い → 締める": "Low: tighten", "高い → ゆるめる": "High: loosen",
+    "1本ずつ弾いてください": "Play one string", "%d弦": "#%d",
+    "T 戻る   Z/C 種類   F/X 基準   Space 音を%s": "T Back   Z/C Tuning   F/X Pitch   Space Sound %s", "消す": "off", "出す": "on",
+    "%d倍  CPU %d%%": "%dx  CPU %d%%", "  音切れ %d": "  Drops %d", "消音中（Space で解除）": "MUTED (Space to unmute)",
+    "Z/C 選ぶ  F/X 変える  P %dページ目  S 保存  T チューナー  H ヘルプ": "Z/C Select  F/X Change  P Page %d  S Save  T Tuner  H Help",
+    "H で閉じる": "H: close", "%s のいまの設定を保存": "Save the current %s settings",
+    "上書きするならもう一度 %s": "Press %s again to overwrite", "空き": "Empty",
+    "8・9・0 で保存先を選ぶ    Esc やめる": "8 / 9 / 0  Choose a slot    Esc  Cancel",
+    "名前（%d文字まで）": "Name (up to %d characters)", "Enter 決定    Backspace 消す": "Enter  OK    Backspace  Delete",
+    "Tab 大文字/小文字（いま%s）": "Tab  Upper / lower case (now %s)", "小文字": "lower", "大文字": "UPPER",
+    "初期値に戻しますか？": "Reset to the default settings?", "1   %s だけ": "1   Only %s", "2   全部の音": "2   All sounds",
+    "IN・OUT は変わりません    Esc やめる": "IN and OUT stay as they are    Esc  Cancel",
+    "どのオーディオ機器を使いますか？": "Which audio device?", "F/X 選ぶ    Enter 決定    Esc 終了": "F/X  Select    Enter  OK    Esc  Quit",
+    "音の準備中": "Starting", "USB を初期化しています（10秒ほど）": "Resetting USB (about 10 seconds)",
+    "機器が見つかりません": "No audio device", "音が止まりました": "Audio stopped",
+    "USB オーディオ機器をつないで Enter を押してください": "Connect a USB audio interface, then press Enter",
+    "Enter やり直し    Esc 終了": "Enter  Retry    Esc  Quit",
+}
 
 
 def clamp(v, lo, hi):
@@ -122,18 +161,25 @@ class Tuning:
         return self.note is not None and now - self.seen < 1.2
 
 
+def system_lang():
+    """本体の言語設定が日本語なら ja、ほかは en"""
+    v = next((os.environ[k] for k in ("LC_ALL", "LC_MESSAGES", "LANG") if os.environ.get(k)), "")
+    return "ja" if v.startswith("ja") else "en"
+
+
 class Settings:
     """音ごとのノブの値、IN / OUT、最後に使った音を覚える"""
 
     def __init__(self, path=CONF):
         self.path, self.sound, self.gain_in, self.gain_out, self.os, self.card = path, 0, 0.0, OUT_DEFAULT, 8, ""
-        self.tuning, self.a4 = 0, 440
+        self.tuning, self.a4, self.lang = 0, 440, system_lang()
         self.sounds = [list(x) for x in SOUNDS + USER_SOUNDS]   # 名前, 色, 初期値
         self.knobs = [list(x[2]) if x[2] else None for x in self.sounds]
         self.dirty_at = None
         try:
             with open(path) as f:
                 d = json.load(f)
+            self.lang = "en" if d.get("lang", "ja") == "en" else "ja"      # 言語の項目がないのは日本語だけだった版の設定
             self.gain_in = clamp(float(d.get("in", 0.0)), *IN_RANGE)
             self.gain_out = clamp(float(d.get("out", OUT_DEFAULT)), *OUT_RANGE)
             self.os = 4 if d.get("os") == 4 else 8
@@ -187,7 +233,7 @@ class Settings:
         os.makedirs(os.path.dirname(self.path), exist_ok=True)
         tmp = self.path + ".tmp"
         with open(tmp, "w") as f:
-            json.dump({"sound": self.sound, "in": self.gain_in, "out": self.gain_out, "os": self.os, "card": self.card, "tuning": self.tuning, "a4": self.a4,
+            json.dump({"sound": self.sound, "in": self.gain_in, "out": self.gain_out, "os": self.os, "card": self.card, "tuning": self.tuning, "a4": self.a4, "lang": self.lang,
                        "knobs": {s[0]: self.knobs[i] for i, s in enumerate(SOUNDS)},
                        "user": [{"name": self.sounds[i][0], "base": self.sounds[i][2], "now": self.knobs[i]} if self.knobs[i] else None
                                 for i in range(BUILTIN, BUILTIN + USERS)]}, f, indent=1)
@@ -352,7 +398,7 @@ class App:
             self.send_mute()
         elif name in ("z", "left", "c", "right", "tab"):
             c.tuning = (c.tuning + (-1 if name in ("z", "left") else 1)) % len(TUNINGS)
-            self.say(TUNINGS[c.tuning][0], 1.5)
+            self.say(self.tr(TUNINGS[c.tuning][0]), 1.5)
             c.touch()
         elif name in ("f", "up", "x", "down"):
             c.a4 = int(clamp(c.a4 + (1 if name in ("f", "up") else -1), 430, 450))
@@ -365,7 +411,7 @@ class App:
             self.conf.knobs = [list(x[2]) if x[2] else None for x in self.conf.sounds]
             self.conf.touch()
             self.send_sound()
-            self.say("全部の音を初期値に戻しました", 2.0)
+            self.say(self.tr("全部の音を初期値に戻しました"), 2.0)
         elif name != "r":
             return
         self.reset_menu = False
@@ -374,7 +420,7 @@ class App:
         self.conf.knobs[self.conf.sound] = list(self.conf.base)
         self.conf.touch()
         self.send_sound()
-        self.say("%s を初期値に戻しました" % self.conf.name)
+        self.say(self.tr("%s を初期値に戻しました") % self.conf.name)
 
     def send_sound(self):
         k = self.conf.cur
@@ -413,7 +459,7 @@ class App:
             if text:
                 self.conf.sounds[self.conf.sound][0] = text
                 self.conf.touch()
-                self.say("%s を保存しました" % text)
+                self.say(self.tr("%s を保存しました") % text)
             self.naming = None
         elif name == "backspace":
             self.naming = self.naming[:-1]
@@ -427,7 +473,7 @@ class App:
 
     def pick(self, i):
         if not self.conf.knobs[i]:
-            self.say("空きです。S でいまの音を保存できます", 2.0)
+            self.say(self.tr("空きです。S でいまの音を保存できます"), 2.0)
         elif i != self.conf.sound:
             self.conf.sound = i
             self.conf.touch()
@@ -500,13 +546,18 @@ class App:
                 self.quit = True
             else:
                 self.esc_at = now
-                self.say("もう一度 Esc で終了", 2.0)
+                self.say(self.tr("もう一度 Esc で終了"), 2.0)
             return
         if self.naming is not None and self.eng.state == "ok":
             self.name_key(name)
             return
         if name == "h":
             self.help = not self.help
+            return
+        if name == "l":
+            self.conf.lang = "ja" if self.conf.lang == "en" else "en"
+            self.conf.touch()
+            self.say("English" if self.conf.lang == "en" else "日本語")
             return
         if self.help:
             return
@@ -549,7 +600,7 @@ class App:
             if self.conf.sound >= BUILTIN:
                 self.naming, self.held = self.conf.name, None
             else:
-                self.say("名前を変えられるのは 8・9・0 の音です", 2.0)
+                self.say(self.tr("名前を変えられるのは 8・9・0 の音です"), 2.0)
         elif name == "p":
             self.turn_page()
         elif name in ("f", "x", "up", "down") and self.sel in CHOICES:
@@ -571,18 +622,18 @@ class App:
                 self.row = 0
                 self.eng.rechoose()
             elif self.eng.state == "ok":
-                self.say("使用中: %s（つながっているのは1台）" % self.eng.name, 2.5)
+                self.say(self.tr("使用中: %s（つながっているのは1台）") % self.eng.name, 2.5)
         elif name == "o":
             self.conf.os = 4 if self.conf.os == 8 else 8
             self.conf.touch()
             self.eng.send("os %d" % self.conf.os)
-            self.say("音質 %d倍" % self.conf.os)
+            self.say(self.tr("音質 %d倍") % self.conf.os)
 
     def tick(self, now):
         if self.eng.state == "ready":
             self.eng.state = "ok"
             self.send_all()
-            self.say("入出力: " + self.eng.name, 3.0)
+            self.say(self.tr("入出力: ") + self.eng.name, 3.0)
         if self.held and now >= self.next_rep:
             self.act(self.held)
             self.next_rep = now + (0.05 if now - self.held_at > 1.5 else 0.1)
@@ -592,6 +643,9 @@ class App:
         self.conf.save()
 
     # ---- 描画
+    def tr(self, s):
+        return EN.get(s, s) if self.conf.lang == "en" else s
+
     def text(self, font, s, col, x, y, align=0):
         t = font.render(s, True, col)
         self.c.blit(t, (x - (t.get_width() * align) // 2, y))
@@ -644,7 +698,7 @@ class App:
         c.fill(BG)
         self.text(self.f, "TUNER", GREEN, 5, -1)
         self.status.draw(c, self.f_s, DIM, W - 5, 1, self.battery)
-        name, strings = TUNINGS[conf.tuning]
+        name, strings = self.tr(TUNINGS[conf.tuning][0]), TUNINGS[conf.tuning][1]
         self.text(self.f_s, "%s   A=%dHz" % (name, conf.a4), TXT, W // 2 - 10, 1, 1)
         on = p.active(now)
         hit, off = p.target(strings) if on else (None, 0.0)
@@ -664,24 +718,24 @@ class App:
             big = self.f_big.render(NOTES[p.note % 12], True, col)
             c.blit(big, (x0 - big.get_width() // 2, 48 - big.get_height() // 2))
             self.text(self.f_s, "%.1f Hz" % p.freq, DIM, 54, 40, 1)
-            self.text(self.f, "合いました" if ok else "%+.0f" % off, col, 266, 24, 1)
+            self.text(self.f, self.tr("合いました") if ok else "%+.0f" % off, col, 266, 24, 1)
             if hit is not None and not ok:
-                self.text(self.f_s, "%d弦を %s に" % (6 - hit, NOTES[strings[hit] % 12]), TXT, 266, 42, 1)
-                self.text(self.f_s, "低い → 締める" if off < 0 else "高い → ゆるめる", TXT, 266, 57, 1)
+                self.text(self.f_s, self.tr("%d弦を %s に") % (6 - hit, NOTES[strings[hit] % 12]), TXT, 266, 42, 1)
+                self.text(self.f_s, self.tr("低い → 締める") if off < 0 else self.tr("高い → ゆるめる"), TXT, 266, 57, 1)
         else:
-            self.text(self.f_l, "1本ずつ弾いてください", DIM, x0, 38, 1)
+            self.text(self.f_l, self.tr("1本ずつ弾いてください"), DIM, x0, 38, 1)
         # 弦
         for i, m in enumerate(strings):
             near = i == hit
             x = 12 + i * 50
             pg.draw.rect(c, col if near else PANEL, (x, 122, 46, 25), border_radius=4)
-            self.text(self.f_xs, "%d弦" % (6 - i), (30, 30, 36) if near else DIM, x + 4, 127)
+            self.text(self.f_xs, self.tr("%d弦") % (6 - i), (30, 30, 36) if near else DIM, x + 4, 127)
             self.text(self.f, NOTES[m % 12], (16, 16, 20) if near else TXT, x + 34, 125, 1)
         if now < self.toast_until:                    # 種類を変えたら大きく知らせる
             self.box((40, 22, 240, 58))
             self.text(self.f_l, self.toast, GREEN, x0, 24, 1)
             self.text(self.f, "  ".join(NOTES[m % 12] for m in strings), TXT, x0, 54, 1)
-        self.text(self.f_s, "T 戻る   Z/C 種類   F/X 基準   Space 音を%s" % ("消す" if self.tuner_sound else "出す"), DIM, x0, 154, 1)
+        self.text(self.f_s, self.tr("T 戻る   Z/C 種類   F/X 基準   Space 音を%s") % (self.tr("消す") if self.tuner_sound else self.tr("出す")), DIM, x0, 154, 1)
 
     def draw_head(self):
         pg, c, conf = self.pg, self.c, self.conf
@@ -690,9 +744,9 @@ class App:
         self.text(self.f, "AMPSIM", col, 5, -1)
         left = self.status.draw(c, self.f_s, DIM, W - 5, 1, self.battery)
         if self.eng.state == "ok":
-            info = "%d倍  CPU %d%%" % (conf.os, self.eng.load)
+            info = self.tr("%d倍  CPU %d%%") % (conf.os, self.eng.load)
             if self.eng.glitches:
-                info += "  音切れ %d" % self.eng.glitches
+                info += self.tr("  音切れ %d") % self.eng.glitches
             self.text(self.f_s, info, YELLOW if self.eng.glitches else DIM, min(left - 10, 230), 1, 2)
 
     def draw_meters(self, now):
@@ -705,7 +759,7 @@ class App:
         conf, eng, p = self.conf, self.eng, self.pitch
         tuner = self.tuner and eng.state == "ok" and not self.help
         waiting = eng.state in ("wait", "error")
-        full = (conf.sound, tuple(conf.cur), tuple(x[0] for x in conf.sounds), self.page, self.save_menu, self.overwrite, self.naming, self.lower, self.sel, conf.gain_in, conf.gain_out, self.mute, self.help, self.reset_menu,
+        full = (conf.lang, conf.sound, tuple(conf.cur), tuple(x[0] for x in conf.sounds), self.page, self.save_menu, self.overwrite, self.naming, self.lower, self.sel, conf.gain_in, conf.gain_out, self.mute, self.help, self.reset_menu,
                 eng.state, eng.error, self.row, len(eng.choices), self.toast if now < self.toast_until else "", conf.tuning, conf.a4,
                 self.tuner_sound, tuner, int(now * 2) if waiting else 0)
         if tuner:
@@ -756,13 +810,13 @@ class App:
         pg.draw.rect(c, PANEL, (4, 40, 312, 70), border_radius=5)
         for i, item in enumerate(PAGES[self.page][:-2]):
             v, x, sel = conf.cur[item], 6 + i * 39 - (i // 4), self.sel == item
-            label = LABELS2[i] if self.page else LABELS[i]
+            label = self.tr(LABELS2[i]) if self.page else LABELS[i]
             self.text(self.f_xs, label, col if sel else DIM, x + 18, 41, 1)
             if item in CHOICES:
                 changed = v != conf.base[item]
                 pg.draw.rect(c, (46, 49, 60), (x, 62, 36, 22), border_radius=3)
-                self.text(self.f_s, CHOICES[item][v], TXT, x + 18, 73 - self.f_s.get_height() // 2, 1)
-                self.text(self.f_xs, "変更" if changed else "", DIM, x + 18, 92, 1)
+                self.text(self.f_s, self.tr(CHOICES[item][v]), TXT, x + 18, 73 - self.f_s.get_height() // 2, 1)
+                self.text(self.f_xs, self.tr("変更") if changed else "", DIM, x + 18, 92, 1)
             else:
                 part = (lambda q: (q - 50) / 73) if item == TIME else (lambda q: q)
                 c.blit(self.knob(part(v), col, sel, part(conf.base[item])), (x, 54))
@@ -774,57 +828,57 @@ class App:
         if now < self.toast_until:
             self.text(self.f_s, self.toast, YELLOW, W // 2, 154, 1)
         elif self.mute:
-            self.text(self.f_s, "消音中（Space で解除）", RED, W // 2, 154, 1)
+            self.text(self.f_s, self.tr("消音中（Space で解除）"), RED, W // 2, 154, 1)
         else:
-            self.text(self.f_s, "Z/C 選ぶ  F/X 変える  P %dページ目  S 保存  T チューナー  H ヘルプ" % (2 - self.page), DIM, W // 2, 154, 1)
+            self.text(self.f_s, self.tr("Z/C 選ぶ  F/X 変える  P %dページ目  S 保存  T チューナー  H ヘルプ") % (2 - self.page), DIM, W // 2, 154, 1)
 
         if self.help:
             self.box((8, 6, 304, 158))
             for i, l in enumerate(HELP):
-                k, _, v = l.partition("  ")
-                self.text(self.f_s, k.strip(), col, 18, 10 + i * 15)
-                self.text(self.f_s, v.strip(), TXT, 112, 10 + i * 15)
-            self.text(self.f_s, "H で閉じる", DIM, 300, 145, 2)
+                k, _, v = self.tr(l).partition("  ")
+                self.text(self.f_s, k.strip(), col, 18, 7 + i * 14)
+                self.text(self.f_s, v.strip(), TXT, 112, 7 + i * 14)
+            self.text(self.f_s, self.tr("H で閉じる"), DIM, 300, 145, 2)
         elif self.save_menu:
             self.box((30, 26, 260, 112))
-            self.text(self.f, "%s のいまの設定を保存" % name, TXT, W // 2, 30, 1)
+            self.text(self.f, self.tr("%s のいまの設定を保存") % name, TXT, W // 2, 30, 1)
             for i in range(USERS):
                 n, uc = conf.sounds[BUILTIN + i][0], conf.sounds[BUILTIN + i][1]
                 self.text(self.f, "890"[i], uc, 70, 51 + i * 19)
                 again = self.overwrite == BUILTIN + i
-                self.text(self.f, "上書きするならもう一度 %s" % "890"[i] if again else n or "空き", RED if again else TXT if n else DIM, 92, 51 + i * 19)
-            self.text(self.f_s, "8・9・0 で保存先を選ぶ    Esc やめる", DIM, W // 2, 116, 1)
+                self.text(self.f, self.tr("上書きするならもう一度 %s") % "890"[i] if again else n or self.tr("空き"), RED if again else TXT if n else DIM, 92, 51 + i * 19)
+            self.text(self.f_s, self.tr("8・9・0 で保存先を選ぶ    Esc やめる"), DIM, W // 2, 116, 1)
         elif self.naming is not None:
             self.box((40, 38, 240, 88))
-            self.text(self.f, "名前（%d文字まで）" % NAME_MAX, DIM, W // 2, 42, 1)
+            self.text(self.f, self.tr("名前（%d文字まで）") % NAME_MAX, DIM, W // 2, 42, 1)
             self.text(self.f_l, self.naming + "_", col, W // 2, 60, 1)
-            self.text(self.f_s, "Enter 決定    Backspace 消す", TXT, W // 2, 88, 1)
-            self.text(self.f_s, "Tab 大文字/小文字（いま%s）" % ("小文字" if self.lower else "大文字"), DIM, W // 2, 104, 1)
+            self.text(self.f_s, self.tr("Enter 決定    Backspace 消す"), TXT, W // 2, 88, 1)
+            self.text(self.f_s, self.tr("Tab 大文字/小文字（いま%s）") % (self.tr("小文字") if self.lower else self.tr("大文字")), DIM, W // 2, 104, 1)
         elif self.reset_menu:
             self.box((40, 34, 240, 96))
-            self.text(self.f, "初期値に戻しますか？", TXT, W // 2, 40, 1)
-            self.text(self.f, "1   %s だけ" % name, col, 92, 62)
-            self.text(self.f, "2   全部の音", TXT, 92, 81)
-            self.text(self.f_s, "IN・OUT は変わりません    Esc やめる", DIM, W // 2, 108, 1)
+            self.text(self.f, self.tr("初期値に戻しますか？"), TXT, W // 2, 40, 1)
+            self.text(self.f, self.tr("1   %s だけ") % name, col, 92, 62)
+            self.text(self.f, self.tr("2   全部の音"), TXT, 92, 81)
+            self.text(self.f_s, self.tr("IN・OUT は変わりません    Esc やめる"), DIM, W // 2, 108, 1)
         elif self.eng.state == "choose":
             self.box((20, 24, 280, 124))
-            self.text(self.f, "どのオーディオ機器を使いますか？", TXT, W // 2, 28, 1)
+            self.text(self.f, self.tr("どのオーディオ機器を使いますか？"), TXT, W // 2, 28, 1)
             top = clamp(self.row - 3, 0, max(0, len(self.eng.choices) - 4))
             for i, (_, n) in enumerate(self.eng.choices[top:top + 4]):
                 on, y = i + top == self.row, 48 + i * 19
                 pg.draw.rect(c, col if on else PANEL, (28, y, 264, 17), border_radius=3)
                 self.text(self.f_s, "%d  %s" % (i + top + 1, n[:38]), (16, 16, 20) if on else TXT, 34, y + 1)
-            self.text(self.f_s, "F/X 選ぶ    Enter 決定    Esc 終了", DIM, W // 2, 129, 1)
+            self.text(self.f_s, self.tr("F/X 選ぶ    Enter 決定    Esc 終了"), DIM, W // 2, 129, 1)
         elif self.eng.state in ("wait", "error"):
             self.box((26, 46, 268, 78))
             if self.eng.state == "wait":
-                self.text(self.f_l, "音の準備中" + "." * (int(now * 2) % 4), TXT, 108, 58)
-                self.text(self.f_s, "USB を初期化しています（10秒ほど）", DIM, W // 2, 92, 1)
+                self.text(self.f_l, self.tr("音の準備中") + "." * (int(now * 2) % 4), TXT, 108, 58)
+                self.text(self.f_s, self.tr("USB を初期化しています（10秒ほど）"), DIM, W // 2, 92, 1)
             else:
                 lost = "no USB" in self.eng.error
-                self.text(self.f_l, "機器が見つかりません" if lost else "音が止まりました", RED, W // 2, 52, 1)
-                self.text(self.f_s, "USB オーディオ機器をつないで Enter を押してください", TXT, W // 2, 80, 1)
-                self.text(self.f_s, "Enter やり直し    Esc 終了", DIM, W // 2, 100, 1)
+                self.text(self.f_l, self.tr("機器が見つかりません") if lost else self.tr("音が止まりました"), RED, W // 2, 52, 1)
+                self.text(self.f_s, self.tr("USB オーディオ機器をつないで Enter を押してください"), TXT, W // 2, 80, 1)
+                self.text(self.f_s, self.tr("Enter やり直し    Esc 終了"), DIM, W // 2, 100, 1)
         return c
 
     def box(self, r):
@@ -852,6 +906,7 @@ def main():
     ap.add_argument("--sound", type=int, default=2)
     ap.add_argument("--sel", type=int, default=0)
     ap.add_argument("--state", default="ok")
+    ap.add_argument("--lang", choices=["ja", "en"])
     args = ap.parse_args()
     os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
     os.environ["SDL_AUDIODRIVER"] = "dummy"
@@ -864,10 +919,10 @@ def main():
     if args.shot:
         eng = Engine()
         app = App(pg, Settings("/nonexistent"), eng)
-        app.conf.sound, app.sel = args.sound, args.sel
+        app.conf.sound, app.sel, app.conf.lang = args.sound, args.sel, args.lang or app.conf.lang
         if args.state.startswith("tuner"):              # 例: tuner82.0（Hz）、tuner0（無音）
             app.conf.tuning = args.sound % len(TUNINGS)
-            app.toast, app.toast_until = TUNINGS[app.conf.tuning][0], 1e18 if args.sel else 0
+            app.toast, app.toast_until = app.tr(TUNINGS[app.conf.tuning][0]), 1e18 if args.sel else 0
             for _ in range(3):
                 app.pitch.feed(float(args.state[5:]), time.monotonic(), 440)
             app.tuner, args.state = True, "ok"

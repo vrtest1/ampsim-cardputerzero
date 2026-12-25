@@ -1,5 +1,7 @@
 # ampsim-cardputerzero
 
+**日本語** | [English](README.en.md)
+
 **CardputerZero をギターアンプにする**アプリです。USB オーディオインターフェースにギターをつなぐと、10 種類の音、チューナー、自分の音作りが本体だけで使えます。
 
 ![メイン画面](docs/images/main.png)
@@ -8,6 +10,7 @@
 - 歪みは 8 倍オーバーサンプリング（4 倍にも切り替え可）
 - USB オーディオ機器は自動検出。複数あるときは画面で選択
 - 音の処理は C++、画面は Python（pygame）
+- 画面は日本語と英語。`L` キーで切り替え
 
 👉 **入れ方: [INSTALL.md](INSTALL.md)** ／ **ソースから作る: [BUILD.md](BUILD.md)** ／ **しくみと、はまりどころ: [docs/TECHNICAL.md](docs/TECHNICAL.md)**
 
@@ -48,7 +51,10 @@
 | `R` / `Backspace` | 初期化 / この音だけ初期値に戻す（白い点が初期位置） |
 | `Space` | 消音 |
 | `O` / `D` | 音質 8 倍・4 倍 / 機器を選び直す |
+| `L` | 日本語 / English |
 | `H` / `Esc` 2 回 | ヘルプ / 終了 |
+
+最初の言語は本体の設定に従います（`LANG` が日本語なら日本語、ほかは英語）。英語で始まったら `L` を押してください。
 
 ## 動作確認した環境
 
@@ -73,17 +79,6 @@ build.sh          Mac / Linux でのクロスビルド
 package.sh        配布用のファイルを作る
 tests/            試験
 ```
-
-## English summary
-
-A real-time guitar amp simulator for the **M5Stack CardputerZero** (Raspberry Pi CM0) with a USB audio interface.
-
-- 5 amp circuits, 10 sounds (3 user slots), 2 cabinets, boost, tape echo, reverb, noise gate, and a tuner with drop tunings
-- 48 kHz, 64-sample blocks, about 4 ms of queued output, 8x oversampling; 52–69 % of one Cortex-A53 core
-- C++ audio daemon (JUCE DSP, direct ALSA, `SCHED_FIFO` on its own core) and a pygame UI that redraws only the rows that changed
-- Works around a `dwc2` USB host problem where every audio stream stop leaks a channel; see [docs/TECHNICAL.md](docs/TECHNICAL.md)
-
-Tested only with a PreSonus Studio 24c. The UI is in Japanese.
 
 ## ライセンス
 

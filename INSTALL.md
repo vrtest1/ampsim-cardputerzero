@@ -1,5 +1,7 @@
 # 入れ方
 
+**日本語** | [English](INSTALL.en.md)
+
 ## 用意するもの
 - CardputerZero（公式イメージ。SSH で入れること）
 - 入力と出力の両方を持つ USB オーディオインターフェース。給電が足りないときは、5V 電源を CardputerZero につなぐ
@@ -13,7 +15,7 @@ curl -LO https://github.com/vrtest1/ampsim-cardputerzero/releases/latest/downloa
 tar xzf ampsim-cardputerzero.tar.gz
 cd ampsim-cardputerzero && ./install.sh
 ```
-終わったら、ランチャーで **AMPSIM** を開きます。音の処理（`ampd`）はビルド済みです。自分で作る場合は [BUILD.md](BUILD.md) を見てください。
+終わったら、ランチャーで **AMPSIM** を開きます。画面が英語のときは `L` で日本語になります。音の処理（`ampd`）はビルド済みです。自分で作る場合は [BUILD.md](BUILD.md) を見てください。
 
 `install.sh` は `~/ampsim` にファイルを置き、`ampd` に優先実行の権限（`cap_sys_nice`、`cap_ipc_lock`）を付け、ランチャーに登録します。
 

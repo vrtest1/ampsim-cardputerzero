@@ -1,7 +1,7 @@
 # AGENTS.md: instructions for AI coding agents
 
 You are helping a user install **AMPSIM**, a guitar amp simulator, on an M5Stack **CardputerZero**.
-Human-readable guides (Japanese): [INSTALL.md](INSTALL.md), [BUILD.md](BUILD.md), [docs/TECHNICAL.md](docs/TECHNICAL.md).
+Human-readable guides: [INSTALL.en.md](INSTALL.en.md), [BUILD.en.md](BUILD.en.md), [docs/TECHNICAL.en.md](docs/TECHNICAL.en.md). Japanese versions have the same names without `.en`.
 Talk to the user in their language.
 
 ## Ground rules
@@ -16,10 +16,10 @@ Talk to the user in their language.
 1. Check the device: `uname -m` is `aarch64`, `/usr/share/APPLaunch/applications` exists, `sudo -n true` works.
    If `sudo -n` fails, explain why it is needed and let the user decide. Do not edit sudoers yourself.
 2. Check the interface: `cat /proc/asound/cards`, and `/proc/asound/cardN/stream0` lists both `Playback:` and `Capture:`.
-3. Follow the commands in INSTALL.md (apt packages, release tarball, `./install.sh`). `ampd` is prebuilt; see BUILD.md only if the user wants to build it.
+3. Follow the commands in INSTALL.en.md (apt packages, release tarball, `./install.sh`). `ampd` is prebuilt; see BUILD.en.md only if the user wants to build it.
 4. Verify: `/usr/sbin/getcap ~/ampsim/ampd` shows `cap_ipc_lock,cap_sys_nice=ep`.
 5. Ask the user to open AMPSIM. Verify: `/tmp/ampsim.log` shows a `device ...` line and no `error`.
-6. Guide the user through the level setup in INSTALL.md, including turning direct monitoring off.
+6. Guide the user through the level setup in INSTALL.en.md, including turning direct monitoring off. `L` switches the screen between Japanese and English.
 
 ## Pitfalls
 | Symptom | Cause and fix |

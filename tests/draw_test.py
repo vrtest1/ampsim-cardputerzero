@@ -13,7 +13,7 @@ class DT(datetime.datetime):
     @classmethod
     def now(cls, tz=None): return datetime.datetime.fromtimestamp(wall[0])
 a.status.datetime.datetime = DT; a.status.time.time = lambda: wall[0]; a.status.time.monotonic = lambda: wall[0]
-keys = ["1", "3", "5", "7", "f", "x", "z", "c", "space", "h", "h", "t", "t", "r", "escape", "volumeup", "o", "backspace", "p", "p", "s", "8", "0", "n", "return", "escape"]; part = tot = 0
+keys = ["l", "1", "3", "5", "7", "f", "x", "z", "c", "space", "h", "h", "t", "t", "r", "escape", "volumeup", "o", "backspace", "p", "p", "s", "8", "0", "n", "return", "escape"]; part = tot = 0
 for i in range(900):
     now += 0.1; wall[0] += 0.1
     if random.random() < 0.15:

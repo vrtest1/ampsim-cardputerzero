@@ -1,6 +1,6 @@
 """音名とずれの判定、チューナー・初期化のキー操作を、音の処理なしで試す（Mac でよい）"""
 import os, sys
-os.environ["SDL_VIDEODRIVER"] = "dummy"
+os.environ["SDL_VIDEODRIVER"] = "dummy"; os.environ["LC_ALL"] = "ja_JP.UTF-8"
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import ampmain as A, pygame as pg
 hz = lambda m, c=0: 440 * 2 ** ((m - 69 + c / 100) / 12)
@@ -59,4 +59,41 @@ json.dump({"sound": 5, "out": -12, "knobs": {"Van": [1, 2, 3, 4, 5, 6, 7, 8]}}, 
 assert b.sound == 5 and b.cur == [1, 2, 3, 4, 5, 6, 7, 8] + A.SOUNDS[5][2][8:] and b.gain_out == -12
 json.dump({"sound": 7, "user": [None, {"name": "MINE", "base": van, "now": van}, None]}, open(f, "w")); b = A.Settings(f)      # 空きだけに入り、保存済みは残る
 assert [x[0] for x in b.sounds[7:]] == ["BLUES", "MINE", "LEAD"] and b.knobs[8] == van and b.sound == 7
-print("ALL PASS")
+# --- 言語
+import ast, re
+src = open(A.__file__, encoding="utf-8").read(); tree = ast.parse(src); jp = re.compile("[ぁ-んァ-ヶ一-龥]")
+docs = {id(n.body[0].value) for n in ast.walk(tree) if isinstance(n, (ast.Module, ast.ClassDef, ast.FunctionDef)) and n.body and isinstance(n.body[0], ast.Expr)}
+used = {n.value for n in ast.walk(tree) if isinstance(n, ast.Constant) and isinstance(n.value, str) and id(n) not in docs and jp.search(n.value)}
+assert not used - set(A.EN) - {"日本語", "/System/Library/Fonts/ヒラギノ角ゴシック W3.ttc"}, used - set(A.EN)
+fmt = lambda s: re.findall("%[+.0-9]*[a-z%]", s)
+for k, v in A.EN.items(): assert fmt(k) == fmt(v), (k, v)
+for env, want in (("ja_JP.UTF-8", "ja"), ("en_US.UTF-8", "en"), ("C", "en")):
+    os.environ["LC_ALL"] = env; assert A.Settings("/tmp/none/x").lang == want       # 新しく入れた人
+os.environ["LC_ALL"] = "en_US.UTF-8"; json.dump({"sound": 5}, open(f, "w")); assert A.Settings(f).lang == "ja"      # 前の版から使っている人
+a.conf.sound = 7; a.conf.lang = "ja"; tap("l"); assert a.conf.lang == "en"; a.conf.path = f; A.Settings.save(a.conf, True); assert A.Settings(f).lang == "en"
+tap("n", "l"); assert a.conf.lang == "en" and a.naming.endswith("l"); tap("escape")      # 名前の入力中は文字
+seen, wide = set(), []; raw = A.App.text
+def text(self, font, s, col, x, y, align=0):
+    w = font.size(s)[0]; left = x - w * align // 2
+    if self.conf.lang == "en" and s != "日本語 / English": seen.add(s)
+    if left < 0 or left + w > A.W: wide.append((self.conf.lang, s, left, left + w))
+    return raw(self, font, s, col, x, y, align)
+A.App.text = text
+for lang in ("ja", "en"):                        # 全部の画面を両方の言語で描き、はみ出しと訳し忘れを見る
+    b = A.App(pg, A.Settings("/tmp/none/x"), Eng()); b.conf.lang = lang; b.conf.save = lambda *k, **q: None; d = lambda: b.draw(5.0)
+    hit = lambda *k: [(b.key(x, True, 5.0), b.key(x, False, 5.0), d()) for x in k]
+    b.eng.glitches = 12; b.eng.name = "PreSonus Studio 24c"; d()
+    hit("p", "f", "f", "h", "h", "8", "s", "8", "8", "tab", "tab", "return", "r", "2", "r", "1", "n", "escape", "1", "n", "d", "o", "space", "backspace", "escape")
+    for item in A.CHOICES:
+        b.page, b.sel = 1, item
+        for _ in range(5): hit("f")
+    hit("t")
+    for i in range(6):
+        for c in (-60, 0, 60):
+            b.pitch = A.Tuning(); [b.pitch.feed(hz(A.TUNINGS[b.conf.tuning][1][2], c), 5.0, 440) for _ in range(4)]; b.toast_until = 0; d()
+        hit("space", "c")
+    hit("t")
+    for st, err in (("wait", ""), ("error", "error no USB audio device"), ("error", "ampd stopped"), ("choose", "")):
+        b.eng.state, b.eng.error, b.eng.choices = st, err, [["S24c", "PreSonus Studio 24c"], ["M2", "MOTU M2"]]; d()
+assert not wide, wide; assert not [x for x in seen if jp.search(x)], [x for x in seen if jp.search(x)]
+print("strings", len(A.EN), "drawn in English", len(seen)); print("ALL PASS")
